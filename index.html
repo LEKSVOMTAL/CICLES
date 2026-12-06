@@ -871,7 +871,10 @@
       if (!("Notification" in window) || Notification.permission !== "granted") return false;
       try {
         if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.ready;
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((resolve) => setTimeout(() => resolve(null), 1200))
+          ]);
           if (reg && typeof reg.showNotification === "function") {
             await reg.showNotification(title, {
               body,
@@ -908,9 +911,12 @@
           "SyncCycle Activado",
           "Avisos configurados para ovulación y fase premenstrual."
         );
-        if (!sent) {
-          showInAppToast("Avisos activos dentro de la app", "El sistema no mostró la notificación push, pero las alertas aparecen en pantalla al entrar.");
-        }
+        showInAppToast(
+          sent ? "🔔 Notificaciones activadas" : "🔔 Avisos activos en la app",
+          sent
+            ? "Recibirás alertas del sistema para ovulación y fase premenstrual."
+            : "El sistema no mostró notificación push, pero verás las alertas aquí al abrir SyncCycle."
+        );
         await checkAndNotify();
       } else {
         showInAppToast("Permiso no concedido", "Las alertas seguirán visibles arriba al abrir la app.");
@@ -964,6 +970,9 @@
 
     // Inicializar
     renderHome();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
