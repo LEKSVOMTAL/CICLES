@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SyncCycle • Gestor Inteligente</title>
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <style>
@@ -36,13 +36,20 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 85px;
+      padding-bottom: 90px;
       min-height: 100vh;
     }
 
+    /* Modo discreto */
+    body.discreet-mode .sensitive-text {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.15s ease;
+    }
+
     header {
-      padding: 18px 20px;
-      background: rgba(15, 17, 23, 0.9);
+      padding: 16px 18px;
+      background: rgba(15, 17, 23, 0.92);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -51,10 +58,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       display: flex;
@@ -66,13 +74,18 @@
       background: var(--card-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    .btn-icon.active-toggle {
+      border-color: var(--accent);
+      background: rgba(236, 72, 153, 0.18);
     }
 
     .container {
@@ -81,18 +94,34 @@
       padding: 16px;
     }
 
-    /* Alertas inteligentes */
+    .backup-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     .alerts-section {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .section-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       margin-bottom: 10px;
       font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .alert-card {
@@ -105,6 +134,7 @@
       align-items: flex-start;
       gap: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      cursor: pointer;
     }
 
     .alert-card.ovulation { border-left-color: var(--ovulation); background: linear-gradient(90deg, rgba(245,158,11,0.12), var(--card)); }
@@ -118,11 +148,20 @@
       object-fit: cover;
       background: var(--card-elevated);
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .alert-body h4 {
       font-size: 0.92rem;
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .alert-body p {
@@ -131,7 +170,10 @@
       line-height: 1.35;
     }
 
-    /* Lista de perfiles */
+    .search-bar {
+      margin-bottom: 12px;
+    }
+
     .profiles-grid {
       display: grid;
       gap: 12px;
@@ -174,13 +216,31 @@
       min-width: 0;
     }
 
+    .profile-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
     .profile-name {
       font-size: 1.05rem;
       font-weight: 600;
-      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .confidence-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(236, 72, 153, 0.15);
+      color: #f472b6;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .badge {
@@ -202,12 +262,18 @@
       color: var(--muted);
     }
 
+    .profile-meta {
+      font-size: 0.73rem;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
     /* Vista detalle */
     .detail-header {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       background: var(--card);
       padding: 16px;
       border-radius: 16px;
@@ -249,11 +315,43 @@
       border: 2px solid var(--card);
     }
 
+    .precision-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .precision-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--card-elevated);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .stat-box {
@@ -270,8 +368,14 @@
     }
 
     .stat-value {
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 700;
+    }
+
+    .stat-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .stat-box.ovulation .stat-value { color: #fbbf24; }
@@ -291,34 +395,57 @@
       margin-bottom: 10px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
 
-    textarea, input[type="text"], input[type="date"] {
+    textarea, input[type="text"], input[type="date"], input[type="number"], select {
       width: 100%;
       background: var(--card-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
     textarea {
       resize: vertical;
-      min-height: 80px;
+      min-height: 70px;
       line-height: 1.4;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-chip {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+
+    .btn-chip:active {
+      border-color: var(--accent);
     }
 
     .btn-primary {
       background: var(--accent);
       color: white;
       border: none;
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       width: 100%;
       margin-top: 10px;
@@ -331,7 +458,7 @@
       padding: 10px 14px;
       border-radius: 10px;
       font-weight: 500;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
 
@@ -339,21 +466,100 @@
       background: rgba(239, 68, 68, 0.15);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 8px 12px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
+    }
+
+    /* Bitácora de notas */
+    .note-entry {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .note-entry.pinned {
+      border-color: rgba(236, 72, 153, 0.55);
+      background: linear-gradient(180deg, rgba(236, 72, 153, 0.08), var(--card-elevated));
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .note-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+    }
+
+    .note-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .note-text {
+      font-size: 0.86rem;
+      color: #f3f4f6;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
     .history-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
     }
 
     .history-item:last-child { border-bottom: none; }
+
+    .future-cycle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--card-elevated);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+    }
+
+    .future-cycle-row:last-child { margin-bottom: 0; }
 
     /* Modal */
     .modal-backdrop {
@@ -406,7 +612,8 @@
 
   <header>
     <h1 id="headerTitle">🔮 SyncCycle</h1>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:6px;">
+      <button id="discreetBtn" class="btn-icon" onclick="toggleDiscreetMode()" title="Modo discreto">👁️</button>
       <button class="btn-icon" onclick="requestNotifications()" title="Activar notificaciones">🔔</button>
       <button class="btn-icon" onclick="openBackupModal()" title="Respaldo de datos">💾</button>
     </div>
@@ -414,9 +621,18 @@
 
   <!-- VISTA PRINCIPAL: DASHBOARD -->
   <div id="homeView" class="container">
+    <div id="backupReminderContainer"></div>
     <div id="alertsContainer" class="alerts-section"></div>
 
-    <div class="section-title">Perfiles Registrados</div>
+    <div class="section-title">
+      <span>Perfiles Registrados</span>
+      <span id="profilesCountLabel"></span>
+    </div>
+
+    <div id="searchBarContainer" class="search-bar hidden">
+      <input type="text" id="searchInput" placeholder="Buscar perfil por nombre..." oninput="renderHome()" />
+    </div>
+
     <div id="profilesList" class="profiles-grid"></div>
   </div>
 
@@ -430,38 +646,77 @@
         <div class="edit-photo-tag">📷</div>
         <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
       </div>
-      <div style="flex:1;">
-        <h2 id="detailName" style="font-size:1.3rem; margin-bottom:4px;"></h2>
+      <div style="flex:1; min-width:0;">
+        <h2 id="detailName" class="sensitive-text" style="font-size:1.25rem; margin-bottom:4px;"></h2>
         <div id="detailStatusBadge"></div>
-        <p id="detailCycleInfo" style="font-size:0.82rem; color:var(--muted); margin-top:4px;"></p>
+        <p id="detailCycleInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;"></p>
       </div>
     </div>
 
+    <!-- Indicador de precisión progresiva -->
+    <div id="detailPrecisionCard" class="precision-card hidden"></div>
+
+    <!-- Estadísticas y ventanas -->
     <div class="stats-grid" id="detailStats"></div>
 
-    <!-- Notas y Antojos -->
-    <div class="card-box">
-      <h3>🍫 Notas, Antojos y Estrategia</h3>
-      <textarea id="profileNotes" placeholder="Ej: Le gustan los chocolates amargos, helado de menta. Evitar temas densos 3 días antes del periodo..."></textarea>
-      <button class="btn-primary" onclick="saveNotes()">Guardar Notas</button>
+    <!-- Proyección de próximos ciclos -->
+    <div id="futureCyclesCard" class="card-box hidden">
+      <h3>🔭 Próximos Ciclos Estimados</h3>
+      <div id="futureCyclesList"></div>
     </div>
 
-    <!-- Registrar nueva fecha -->
+    <!-- Bitácora individual de notas -->
+    <div class="card-box">
+      <h3>
+        <span>📓 Bitácora y Señales</span>
+        <span style="font-size:0.75rem; color:var(--muted); font-weight:400;">★ = visible en alertas</span>
+      </h3>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <select id="noteTagInput" style="flex:1;">
+          <option value="🍫 Antojo">🍫 Antojo / Detalle</option>
+          <option value="🔥 Señal / Pico">🔥 Señal / Pico</option>
+          <option value="✨ Plan / Panorama">✨ Plan / Panorama</option>
+          <option value="⚠️ Evitar">⚠️ Evitar</option>
+          <option value="📌 Dato">📌 Dato general</option>
+        </select>
+        <input type="date" id="noteDateInput" style="flex:1;" />
+      </div>
+      <textarea id="newNoteText" placeholder="Ej: Comentó que está con antojo de chocolate amargo, o muy receptiva hoy..."></textarea>
+      <button class="btn-primary" onclick="addNoteEntry()">Agregar a su Bitácora</button>
+      <div id="notesLogList" class="sensitive-text" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Registrar nueva fecha de periodo -->
     <div class="card-box">
       <h3>🩸 Registrar Inicio de Periodo</h3>
+      <div class="quick-row">
+        <button type="button" class="btn-chip" onclick="quickAddPeriod(0)">⚡ Hoy</button>
+        <button type="button" class="btn-chip" onclick="quickAddPeriod(-1)">⏪ Ayer</button>
+        <button type="button" class="btn-chip" onclick="quickAddPeriod(-2)">Hace 2 días</button>
+      </div>
       <div style="display:flex; gap:10px; align-items:center;">
         <input type="date" id="newDateInput" />
         <button class="btn-primary" style="margin-top:0; width:auto; white-space:nowrap;" onclick="addPeriodDate()">Agregar</button>
       </div>
     </div>
 
-    <!-- Historial -->
+    <!-- Historial de periodos -->
     <div class="card-box">
       <h3>📅 Historial de Periodos</h3>
       <div id="historyList"></div>
     </div>
 
-    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="deleteCurrentProfile()">Eliminar este perfil</button>
+    <!-- Configuración base opcional del perfil -->
+    <div class="card-box">
+      <h3>⚙️ Ajuste Base de Ciclo (Opcional)</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Referencia inicial cuando aún hay pocos registros (por defecto 29 días).</p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <input type="number" id="baseCycleInput" min="21" max="45" placeholder="29" />
+        <button class="btn-secondary" style="white-space:nowrap;" onclick="saveBaseCycle()">Guardar</button>
+      </div>
+    </div>
+
+    <button class="btn-danger" style="width:100%; margin-top:6px; padding:10px;" onclick="deleteCurrentProfile()">Eliminar este perfil</button>
   </div>
 
   <button id="fabAdd" class="fab" onclick="openNewProfileModal()">+</button>
@@ -470,10 +725,12 @@
   <div id="newProfileModal" class="modal-backdrop">
     <div class="modal">
       <h3>Nuevo Perfil</h3>
-      <input type="text" id="newProfileNameInput" placeholder="Nombre o alias (ej. Eve)" style="margin-bottom:12px;" />
-      <label style="font-size:0.82rem; color:var(--muted); display:block; margin-bottom:6px;">Foto opcional:</label>
-      <input type="file" id="newProfilePhotoInput" accept="image/*" style="margin-bottom:12px; font-size:0.85rem;" />
-      <textarea id="newProfileNotesInput" placeholder="Notas iniciales o antojos favoritos (opcional)..." style="margin-bottom:12px;"></textarea>
+      <input type="text" id="newProfileNameInput" placeholder="Nombre o alias (ej. Eve)" style="margin-bottom:10px;" />
+      <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Duración habitual de ciclo (opcional, días):</label>
+      <input type="number" id="newProfileBaseCycleInput" min="21" max="45" placeholder="29 (por defecto)" style="margin-bottom:10px;" />
+      <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Foto opcional:</label>
+      <input type="file" id="newProfilePhotoInput" accept="image/*" style="margin-bottom:10px; font-size:0.85rem;" />
+      <textarea id="newProfileNotesInput" placeholder="Primera nota, antojo o dato clave (opcional)..." style="margin-bottom:12px;"></textarea>
       <div style="display:flex; gap:10px;">
         <button class="btn-secondary" style="flex:1;" onclick="closeModals()">Cancelar</button>
         <button class="btn-primary" style="flex:1; margin-top:0;" onclick="createProfile()">Crear</button>
@@ -485,7 +742,7 @@
   <div id="backupModal" class="modal-backdrop">
     <div class="modal">
       <h3>Respaldo de Datos</h3>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">Tus datos se guardan de forma privada en este teléfono. Exporta una copia si vas a cambiar de dispositivo.</p>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">Tus datos se guardan de forma privada en este dispositivo. Exporta una copia periódicamente para no perder tu historial.</p>
       <button class="btn-primary" onclick="exportData()" style="margin-bottom:10px;">⬇️ Descargar Copia (.json)</button>
       <button class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Copia</button>
       <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
@@ -495,11 +752,46 @@
 
   <script>
     const STORAGE_KEY = "synccycle_data_v1";
+    const BACKUP_META_KEY = "synccycle_last_backup";
+    const DISCREET_KEY = "synccycle_discreet";
+
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { profiles: {} };
     let activeProfileId = null;
 
+    // Migración automática de perfiles antiguos (notes string -> noteEntries array)
+    function normalizeProfiles() {
+      let changed = false;
+      Object.values(appData.profiles || {}).forEach(p => {
+        if (!Array.isArray(p.dates)) {
+          p.dates = [];
+          changed = true;
+        }
+        if (!Array.isArray(p.noteEntries)) {
+          p.noteEntries = [];
+          if (p.notes && p.notes.trim()) {
+            p.noteEntries.push({
+              id: "n_" + Date.now() + Math.floor(Math.random() * 1000),
+              tag: "📌 Dato",
+              date: toISODate(new Date()),
+              text: p.notes.trim(),
+              pinned: true
+            });
+          }
+          changed = true;
+        }
+      });
+      if (changed) saveData();
+    }
+
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
     function parseDate(str) {
@@ -514,6 +806,18 @@
       return `${d}/${m}/${y}`;
     }
 
+    function formatShortDate(dateObj) {
+      const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      return `${dateObj.getDate()} ${months[dateObj.getMonth()]}`;
+    }
+
+    function formatWindow(centerDate, spreadDays) {
+      if (spreadDays <= 0) return formatDate(centerDate);
+      const start = addDays(centerDate, -spreadDays);
+      const end = addDays(centerDate, spreadDays);
+      return `${formatShortDate(start)} – ${formatShortDate(end)}`;
+    }
+
     function addDays(dateObj, days) {
       const res = new Date(dateObj);
       res.setDate(res.getDate() + days);
@@ -526,46 +830,166 @@
       return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
     }
 
+    function getPinnedOrLatestNote(profile) {
+      if (!profile.noteEntries || profile.noteEntries.length === 0) return "";
+      const pinned = profile.noteEntries.find(n => n.pinned);
+      const chosen = pinned || profile.noteEntries[0];
+      return chosen ? `${chosen.tag}: ${chosen.text}` : "";
+    }
+
+    function getLastActivityText(profile) {
+      const allDates = [];
+      (profile.dates || []).forEach(d => allDates.push(d));
+      (profile.noteEntries || []).forEach(n => { if (n.date) allDates.push(n.date); });
+      if (allDates.length === 0) return "Sin actividad registrada";
+      allDates.sort();
+      const latest = parseDate(allDates[allDates.length - 1]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const days = diffDays(latest, today);
+      if (days <= 0) return "Actualizado hoy";
+      if (days === 1) return "Actualizado ayer";
+      return `Último dato hace ${days} días`;
+    }
+
     function analyzeProfile(profile) {
       if (!profile.dates || profile.dates.length === 0) return null;
       const sorted = [...profile.dates].sort();
       const dateObjs = sorted.map(parseDate);
-      const lastPeriod = dateObjs[dateObjs.length - 1];
+      const lastRecorded = dateObjs[dateObjs.length - 1];
 
-      let avgCycle = 32;
+      const baseCycle = (profile.baseCycle && profile.baseCycle >= 21 && profile.baseCycle <= 45)
+        ? Number(profile.baseCycle)
+        : 29;
+
+      let avgCycle = baseCycle;
+      const intervals = [];
+
       if (dateObjs.length >= 2) {
-        let sum = 0;
         for (let i = 1; i < dateObjs.length; i++) {
-          sum += diffDays(dateObjs[i - 1], dateObjs[i]);
+          const gap = diffDays(dateObjs[i - 1], dateObjs[i]);
+          if (gap >= 21 && gap <= 45) {
+            intervals.push(gap);
+          } else if (gap > 45) {
+            const cyclesBetween = Math.max(1, Math.round(gap / baseCycle));
+            const perCycle = gap / cyclesBetween;
+            if (perCycle >= 21 && perCycle <= 45) {
+              intervals.push(perCycle);
+            }
+          }
         }
-        avgCycle = Math.round(sum / (dateObjs.length - 1));
+        if (intervals.length > 0) {
+          const sum = intervals.reduce((a, b) => a + b, 0);
+          avgCycle = Math.round(sum / intervals.length);
+        }
       }
 
-      const nextPeriod = addDays(lastPeriod, avgCycle);
-      const peakLibido = addDays(nextPeriod, -14);
-      const pmsStart = addDays(nextPeriod, -5);
+      // Cálculo de porcentaje de confianza progresivo
+      let confidence = 38;
+      if (dateObjs.length === 1) {
+        confidence = profile.baseCycle ? 46 : 38;
+      } else {
+        // Sube con la cantidad de registros
+        confidence = Math.min(82, 46 + (dateObjs.length - 1) * 11);
+
+        // Ajuste por regularidad entre intervalos reales
+        if (intervals.length >= 2) {
+          const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+          const variance = intervals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / intervals.length;
+          const stdDev = Math.sqrt(variance);
+          if (stdDev <= 1.5) confidence += 7;
+          else if (stdDev <= 3) confidence += 3;
+          else if (stdDev > 5) confidence -= 6;
+        }
+      }
+
+      // Bonus por señales/observaciones fechadas en la bitácora
+      const signalNotes = (profile.noteEntries || []).filter(
+        n => n.tag.includes("Señal") || n.tag.includes("Antojo")
+      ).length;
+      confidence += Math.min(8, signalNotes * 2);
+      confidence = Math.max(30, Math.min(92, Math.round(confidence)));
+
+      // Amplitud de ventana según confianza
+      let windowSpread = 2;
+      if (confidence >= 80) windowSpread = 1;
+      else if (confidence < 55) windowSpread = 3;
+
+      let precisionLabel = "Calibrando";
+      if (confidence >= 78) precisionLabel = "Alta";
+      else if (confidence >= 55) precisionLabel = "Media";
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const daysSinceLast = diffDays(lastPeriod, today);
+      // Proyección autónoma hacia adelante si el último registro fue en meses anteriores
+      let currentCycleStart = new Date(lastRecorded);
+      let nextPeriod = addDays(currentCycleStart, avgCycle);
+      let isProjected = false;
+
+      while (diffDays(today, nextPeriod) < 0) {
+        currentCycleStart = new Date(nextPeriod);
+        nextPeriod = addDays(currentCycleStart, avgCycle);
+        isProjected = true;
+      }
+
+      const peakLibido = addDays(nextPeriod, -14);
+      const pmsStart = addDays(nextPeriod, -5);
+
+      const daysSinceStart = diffDays(currentCycleStart, today);
       const daysToNext = diffDays(today, nextPeriod);
       const daysToPeak = diffDays(today, peakLibido);
       const daysToPms = diffDays(today, pmsStart);
 
-      let status = { type: "neutral", label: "✨ Fase Neutra", detail: `Faltan ${daysToNext} días para su periodo` };
+      // Próximos 3 ciclos estimados
+      const upcomingCycles = [];
+      for (let c = 0; c < 3; c++) {
+        const pDate = addDays(nextPeriod, avgCycle * c);
+        const oDate = addDays(pDate, -14);
+        upcomingCycles.push({
+          periodDate: pDate,
+          periodWindow: formatWindow(pDate, windowSpread),
+          peakDate: oDate,
+          peakWindow: formatWindow(oDate, windowSpread)
+        });
+      }
 
-      if (daysSinceLast >= 0 && daysSinceLast <= 4) {
-        status = { type: "period", label: "🩸 En Periodo", detail: `Día ${daysSinceLast + 1} del ciclo • Momento de cuidado y antojos` };
+      let priority = 4;
+      let status = {
+        type: "neutral",
+        label: isProjected ? "✨ Fase Neutra (Calc.)" : "✨ Fase Neutra",
+        detail: `Próximo probable en ${daysToNext}d (${formatWindow(nextPeriod, windowSpread)})`
+      };
+
+      if (daysSinceStart >= 0 && daysSinceStart <= 4) {
+        priority = 2;
+        status = {
+          type: "period",
+          label: isProjected ? "🩸 Periodo Probable" : "🩸 En Periodo",
+          detail: `Día ${daysSinceStart + 1} del ciclo • Cuidado y antojos`
+        };
       } else if (Math.abs(daysToPeak) <= 2) {
-        status = { type: "ovulation", label: "🔥 Pico de Líbido / Ovulación", detail: daysToPeak === 0 ? "¡Hoy es su día pico!" : `Ventana fértil (${daysToPeak > 0 ? 'en ' + daysToPeak + 'd' : 'hace ' + Math.abs(daysToPeak) + 'd'})` };
+        priority = 1;
+        status = {
+          type: "ovulation",
+          label: isProjected ? "🔥 Pico Probable" : "🔥 Pico de Líbido / Ovulación",
+          detail: daysToPeak === 0
+            ? `¡Hoy es día pico probable! (${formatWindow(peakLibido, windowSpread)})`
+            : `Ventana activa (${daysToPeak > 0 ? 'en ' + daysToPeak + 'd' : 'hace ' + Math.abs(daysToPeak) + 'd'})`
+        };
       } else if (daysToNext > 0 && daysToNext <= 5) {
-        status = { type: "pms", label: "⚡ Posible Irritabilidad (SPM)", detail: `Periodo estimado en ${daysToNext} días • Buen momento para detalles` };
+        priority = 3;
+        status = {
+          type: "pms",
+          label: isProjected ? "⚡ SPM Probable" : "⚡ Posible Irritabilidad (SPM)",
+          detail: `Periodo probable en ${daysToNext}d • Buen momento para detalles`
+        };
       }
 
       return {
         sorted,
-        lastPeriod,
+        lastPeriod: lastRecorded,
+        currentCycleStart,
         nextPeriod,
         peakLibido,
         pmsStart,
@@ -573,8 +997,48 @@
         daysToNext,
         daysToPeak,
         daysToPms,
+        isProjected,
+        confidence,
+        precisionLabel,
+        windowSpread,
+        signalNotes,
+        upcomingCycles,
+        priority,
         status
       };
+    }
+
+    function toggleDiscreetMode() {
+      const isDiscreet = document.body.classList.toggle("discreet-mode");
+      localStorage.setItem(DISCREET_KEY, isDiscreet ? "1" : "0");
+      document.getElementById("discreetBtn").classList.toggle("active-toggle", isDiscreet);
+    }
+
+    function applySavedDiscreetMode() {
+      const isDiscreet = localStorage.getItem(DISCREET_KEY) === "1";
+      document.body.classList.toggle("discreet-mode", isDiscreet);
+      document.getElementById("discreetBtn").classList.toggle("active-toggle", isDiscreet);
+    }
+
+    function renderBackupReminder() {
+      const container = document.getElementById("backupReminderContainer");
+      const ids = Object.keys(appData.profiles);
+      if (ids.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+      const lastBackup = Number(localStorage.getItem(BACKUP_META_KEY) || 0);
+      const daysSince = lastBackup ? Math.floor((Date.now() - lastBackup) / (1000 * 60 * 60 * 24)) : 999;
+      if (daysSince >= 21) {
+        container.innerHTML = `
+          <div class="backup-banner">
+            <span>💾 ${lastBackup ? `Hace ${daysSince} días sin respaldo` : "Aún no has descargado copia local"}</span>
+            <button class="btn-secondary" style="padding:5px 10px; font-size:0.76rem;" onclick="exportData()">Respaldar</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = "";
+      }
     }
 
     function compressImage(file, callback) {
@@ -602,377 +1066,4 @@
       reader.readAsDataURL(file);
     }
 
-    function renderAvatarHTML(profile, className) {
-      if (profile.photo) {
-        return `<img src="${profile.photo}" class="${className}" alt="${profile.name}" />`;
-      }
-      const initial = profile.name.charAt(0).toUpperCase();
-      return `<div class="${className}">${initial}</div>`;
-    }
-
-    function renderHome() {
-      const listEl = document.getElementById("profilesList");
-      const alertsEl = document.getElementById("alertsContainer");
-      listEl.innerHTML = "";
-      alertsEl.innerHTML = "";
-
-      const ids = Object.keys(appData.profiles);
-      if (ids.length === 0) {
-        listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Toca el botón <b>+</b> abajo a la derecha para agregar el primer perfil.</div>`;
-        return;
-      }
-
-      let alertsHTML = "";
-
-      ids.forEach(id => {
-        const p = appData.profiles[id];
-        const stats = analyzeProfile(p);
-
-        // Generar alertas inteligentes
-        if (stats) {
-          const noteHint = p.notes ? ` • Nota: "${p.notes}"` : "";
-          if (stats.status.type === "ovulation") {
-            alertsHTML += `
-              <div class="alert-card ovulation" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🔥 ${p.name} está en Pico de Líbido</h4>
-                  <p>${stats.status.detail}. Excelente recepción probable${noteHint}</p>
-                </div>
-              </div>`;
-          } else if (stats.status.type === "pms") {
-            alertsHTML += `
-              <div class="alert-card pms" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🍫 ${p.name} en fase premenstrual (Irritabilidad)</h4>
-                  <p>Su periodo llega en ${stats.daysToNext} días. Conviene enviar un detalle o antojo${noteHint}</p>
-                </div>
-              </div>`;
-          } else if (stats.status.type === "period") {
-            alertsHTML += `
-              <div class="alert-card period" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🩸 ${p.name} está en su periodo</h4>
-                  <p>${stats.status.detail}${noteHint}</p>
-                </div>
-              </div>`;
-          }
-        }
-
-        // Render tarjeta de perfil
-        const badgeHTML = stats
-          ? `<span class="badge ${stats.status.type}">${stats.status.label}</span><div class="profile-sub">${stats.status.detail}</div>`
-          : `<span class="badge neutral">Sin fechas</span><div class="profile-sub">Toca para registrar su primer periodo</div>`;
-
-        listEl.innerHTML += `
-          <div class="profile-card" onclick="openDetail('${id}')">
-            ${renderAvatarHTML(p, "avatar")}
-            <div class="profile-info">
-              <div class="profile-name">${p.name}</div>
-              ${badgeHTML}
-            </div>
-            <div style="color:var(--muted); font-size:1.2rem;">›</div>
-          </div>
-        `;
-      });
-
-      if (alertsHTML) {
-        alertsEl.innerHTML = `<div class="section-title">⚡ Alertas y Sugerencias de Hoy</div>` + alertsHTML;
-      }
-    }
-
-    function openDetail(id) {
-      activeProfileId = id;
-      const p = appData.profiles[id];
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("fabAdd").classList.add("hidden");
-      document.getElementById("detailView").classList.remove("hidden");
-
-      document.getElementById("detailName").textContent = p.name;
-      document.getElementById("detailAvatar").outerHTML = renderAvatarHTML(p, "detail-avatar").replace('class="detail-avatar"', 'id="detailAvatar" class="detail-avatar"');
-      document.getElementById("profileNotes").value = p.notes || "";
-      document.getElementById("newDateInput").valueAsDate = new Date();
-
-      const stats = analyzeProfile(p);
-      const statsEl = document.getElementById("detailStats");
-      const badgeEl = document.getElementById("detailStatusBadge");
-      const infoEl = document.getElementById("detailCycleInfo");
-
-      if (stats) {
-        badgeEl.innerHTML = `<span class="badge ${stats.status.type}">${stats.status.label}</span>`;
-        infoEl.textContent = `Ciclo promedio: ${stats.avgCycle} días`;
-        statsEl.innerHTML = `
-          <div class="stat-box ovulation">
-            <div class="stat-label">🔥 Pico de Líbido</div>
-            <div class="stat-value">${formatDate(stats.peakLibido)}</div>
-          </div>
-          <div class="stat-box pms">
-            <div class="stat-label">⚡ Inicio Irritabilidad</div>
-            <div class="stat-value">${formatDate(stats.pmsStart)}</div>
-          </div>
-          <div class="stat-box period">
-            <div class="stat-label">🩸 Próximo Periodo</div>
-            <div class="stat-value">${formatDate(stats.nextPeriod)}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">📆 Último Periodo</div>
-            <div class="stat-value">${formatDate(stats.lastPeriod)}</div>
-          </div>
-        `;
-      } else {
-        badgeEl.innerHTML = `<span class="badge neutral">Sin registros</span>`;
-        infoEl.textContent = "Agrega una fecha abajo para calcular";
-        statsEl.innerHTML = "";
-      }
-
-      // Historial
-      const histEl = document.getElementById("historyList");
-      histEl.innerHTML = "";
-      if (p.dates && p.dates.length > 0) {
-        [...p.dates].sort().reverse().forEach(d => {
-          histEl.innerHTML += `
-            <div class="history-item">
-              <span>🩸 ${formatDate(parseDate(d))}</span>
-              <button class="btn-danger" onclick="removePeriodDate('${d}')">Eliminar</button>
-            </div>
-          `;
-        });
-      } else {
-        histEl.innerHTML = `<p style="font-size:0.85rem; color:var(--muted);">No hay fechas registradas aún.</p>`;
-      }
-    }
-
-    function showHome() {
-      activeProfileId = null;
-      document.getElementById("detailView").classList.add("hidden");
-      document.getElementById("homeView").classList.remove("hidden");
-      document.getElementById("fabAdd").classList.remove("hidden");
-      renderHome();
-    }
-
-    function openNewProfileModal() {
-      document.getElementById("newProfileNameInput").value = "";
-      document.getElementById("newProfilePhotoInput").value = "";
-      document.getElementById("newProfileNotesInput").value = "";
-      document.getElementById("newProfileModal").classList.add("active");
-    }
-
-    function openBackupModal() {
-      document.getElementById("backupModal").classList.add("active");
-    }
-
-    function closeModals() {
-      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("active"));
-    }
-
-    function createProfile() {
-      const name = document.getElementById("newProfileNameInput").value.trim();
-      if (!name) return alert("Ingresa un nombre.");
-      const notes = document.getElementById("newProfileNotesInput").value.trim();
-      const photoFile = document.getElementById("newProfilePhotoInput").files[0];
-      const id = "p_" + Date.now();
-
-      const finishCreate = (photoData) => {
-        appData.profiles[id] = { name, photo: photoData, notes, dates: [] };
-        saveData();
-        closeModals();
-        renderHome();
-      };
-
-      if (photoFile) {
-        compressImage(photoFile, finishCreate);
-      } else {
-        finishCreate(null);
-      }
-    }
-
-    function handlePhotoUpload(event) {
-      const file = event.target.files[0];
-      if (!file || !activeProfileId) return;
-      compressImage(file, (base64) => {
-        appData.profiles[activeProfileId].photo = base64;
-        saveData();
-        openDetail(activeProfileId);
-      });
-    }
-
-    function saveNotes() {
-      if (!activeProfileId) return;
-      appData.profiles[activeProfileId].notes = document.getElementById("profileNotes").value.trim();
-      saveData();
-      alert("Notas guardadas correctamente.");
-    }
-
-    function addPeriodDate() {
-      if (!activeProfileId) return;
-      const val = document.getElementById("newDateInput").value;
-      if (!val) return alert("Selecciona una fecha.");
-      const dates = appData.profiles[activeProfileId].dates;
-      if (!dates.includes(val)) {
-        dates.push(val);
-        saveData();
-        openDetail(activeProfileId);
-      } else {
-        alert("Esa fecha ya está registrada.");
-      }
-    }
-
-    function removePeriodDate(dateStr) {
-      if (!activeProfileId) return;
-      appData.profiles[activeProfileId].dates = appData.profiles[activeProfileId].dates.filter(d => d !== dateStr);
-      saveData();
-      openDetail(activeProfileId);
-    }
-
-    function deleteCurrentProfile() {
-      if (!activeProfileId) return;
-      if (confirm("¿Seguro que deseas eliminar este perfil y todos sus registros?")) {
-        delete appData.profiles[activeProfileId];
-        saveData();
-        showHome();
-      }
-    }
-
-    function showInAppToast(title, body) {
-      let toast = document.getElementById("syncToast");
-      if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "syncToast";
-        toast.style.cssText = `
-          position: fixed;
-          top: 72px;
-          left: 16px;
-          right: 16px;
-          max-width: 508px;
-          margin: 0 auto;
-          background: #222634;
-          border: 1px solid #ec4899;
-          color: #f3f4f6;
-          padding: 12px 14px;
-          border-radius: 12px;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-          z-index: 200;
-          font-size: 0.85rem;
-          line-height: 1.35;
-        `;
-        document.body.appendChild(toast);
-      }
-      toast.innerHTML = `<strong style="display:block; margin-bottom:3px;">${title}</strong><span style="color:#d1d5db;">${body}</span>`;
-      toast.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.style.display = "none";
-      }, 4500);
-    }
-
-    async function pushSystemNotification(title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return false;
-      try {
-        if ("serviceWorker" in navigator) {
-          const reg = await Promise.race([
-            navigator.serviceWorker.ready,
-            new Promise((resolve) => setTimeout(() => resolve(null), 1200))
-          ]);
-          if (reg && typeof reg.showNotification === "function") {
-            await reg.showNotification(title, {
-              body,
-              icon: "./icon.png",
-              badge: "./icon.png"
-            });
-            return true;
-          }
-        }
-        new Notification(title, { body, icon: "./icon.png" });
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function requestNotifications() {
-      if (!("Notification" in window)) {
-        showInAppToast("Alertas en la app", "Este navegador no expone notificaciones del sistema; verás las alertas arriba al abrir SyncCycle.");
-        return;
-      }
-
-      if (Notification.permission === "denied") {
-        showInAppToast("Permiso bloqueado", "Activa las notificaciones para Chrome en Ajustes del teléfono si quieres avisos externos.");
-        return;
-      }
-
-      const perm = Notification.permission === "granted"
-        ? "granted"
-        : await Notification.requestPermission();
-
-      if (perm === "granted") {
-        const sent = await pushSystemNotification(
-          "SyncCycle Activado",
-          "Avisos configurados para ovulación y fase premenstrual."
-        );
-        showInAppToast(
-          sent ? "🔔 Notificaciones activadas" : "🔔 Avisos activos en la app",
-          sent
-            ? "Recibirás alertas del sistema para ovulación y fase premenstrual."
-            : "El sistema no mostró notificación push, pero verás las alertas aquí al abrir SyncCycle."
-        );
-        await checkAndNotify();
-      } else {
-        showInAppToast("Permiso no concedido", "Las alertas seguirán visibles arriba al abrir la app.");
-      }
-    }
-
-    async function checkAndNotify() {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      for (const p of Object.values(appData.profiles)) {
-        const stats = analyzeProfile(p);
-        if (!stats) continue;
-        if (stats.status.type === "ovulation") {
-          await pushSystemNotification(`🔥 Pico de Líbido: ${p.name}`, stats.status.detail);
-        } else if (stats.status.type === "pms") {
-          await pushSystemNotification(
-            `🍫 Fase Premenstrual: ${p.name}`,
-            `Periodo en ${stats.daysToNext} días. ${p.notes || "Buen momento para un detalle."}`
-          );
-        }
-      }
-    }
-    function exportData() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `synccycle_respaldo_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.profiles) {
-            appData = parsed;
-            saveData();
-            closeModals();
-            renderHome();
-            alert("Datos restaurados con éxito.");
-          }
-        } catch (err) {
-          alert("El archivo no es válido.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Inicializar
-    renderHome();
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-    }
-  </script>
-</body>
-</html>
+    function renderAvatar
