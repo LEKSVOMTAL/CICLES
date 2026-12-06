@@ -40,7 +40,6 @@
       min-height: 100vh;
     }
 
-    /* Modo discreto */
     body.discreet-mode .sensitive-text {
       filter: blur(5px);
       user-select: none;
@@ -74,13 +73,13 @@
       background: var(--card-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 11px;
+      padding: 8px 10px;
       border-radius: 10px;
       font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn-icon.active-toggle {
@@ -122,6 +121,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn.active {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
     }
 
     .alert-card {
@@ -168,6 +193,25 @@
       font-size: 0.82rem;
       color: var(--muted);
       line-height: 1.35;
+    }
+
+    .advice-box {
+      background: rgba(236, 72, 153, 0.1);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .advice-box strong {
+      color: #f472b6;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .search-bar {
@@ -273,7 +317,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       background: var(--card);
       padding: 16px;
       border-radius: 16px;
@@ -368,14 +412,14 @@
     }
 
     .stat-value {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
     }
 
     .stat-hint {
       font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .stat-box.ovulation .stat-value { color: #fbbf24; }
@@ -399,7 +443,7 @@
       gap: 6px;
     }
 
-    textarea, input[type="text"], input[type="date"], input[type="number"], select {
+    textarea, input[type="text"], input[type="date"], input[type="number"], input[type="password"], select {
       width: 100%;
       background: var(--card-elevated);
       border: 1px solid var(--border);
@@ -520,6 +564,7 @@
       gap: 6px;
       margin-top: 8px;
       justify-content: flex-end;
+      flex-wrap: wrap;
     }
 
     .mini-btn {
@@ -561,11 +606,11 @@
 
     .future-cycle-row:last-child { margin-bottom: 0; }
 
-    /* Modal */
+    /* Modal y Pantalla de Bloqueo */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -585,6 +630,27 @@
     }
 
     .modal h3 { margin-bottom: 14px; }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
 
     .fab {
       position: fixed;
@@ -610,10 +676,22 @@
 </head>
 <body>
 
+  <!-- PANTALLA DE BLOQUEO PIN -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+      <h3 style="margin-bottom:6px;">SyncCycle Bloqueado</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Ingresa tu PIN de 4 dígitos para continuar.</p>
+      <input type="password" id="unlockPinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:0.35em; margin-bottom:10px;" onkeyup="if(event.key==='Enter') verifyUnlockPin()" />
+      <button class="btn-primary" onclick="verifyUnlockPin()">Desbloquear</button>
+    </div>
+  </div>
+
   <header>
     <h1 id="headerTitle">🔮 SyncCycle</h1>
     <div style="display:flex; gap:6px;">
       <button id="discreetBtn" class="btn-icon" onclick="toggleDiscreetMode()" title="Modo discreto">👁️</button>
+      <button id="pinBtn" class="btn-icon" onclick="handlePinButton()" title="PIN de privacidad">🔒</button>
       <button class="btn-icon" onclick="requestNotifications()" title="Activar notificaciones">🔔</button>
       <button class="btn-icon" onclick="openBackupModal()" title="Respaldo de datos">💾</button>
     </div>
@@ -627,6 +705,12 @@
     <div class="section-title">
       <span>Perfiles Registrados</span>
       <span id="profilesCountLabel"></span>
+    </div>
+
+    <div id="homeFilterPills" class="filter-pills hidden">
+      <button class="pill-btn active" onclick="setHomeFilter('all', this)">Todos</button>
+      <button class="pill-btn" onclick="setHomeFilter('active', this)">⚡ En ventana hoy</button>
+      <button class="pill-btn" onclick="setHomeFilter('neutral', this)">✨ Fase neutra</button>
     </div>
 
     <div id="searchBarContainer" class="search-bar hidden">
@@ -652,6 +736,9 @@
         <p id="detailCycleInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;"></p>
       </div>
     </div>
+
+    <!-- Sugerencia práctica de hoy -->
+    <div id="detailAdviceBox" class="advice-box hidden"></div>
 
     <!-- Indicador de precisión progresiva -->
     <div id="detailPrecisionCard" class="precision-card hidden"></div>
@@ -682,7 +769,17 @@
         <input type="date" id="noteDateInput" style="flex:1;" />
       </div>
       <textarea id="newNoteText" placeholder="Ej: Comentó que está con antojo de chocolate amargo, o muy receptiva hoy..."></textarea>
-      <button class="btn-primary" onclick="addNoteEntry()">Agregar a su Bitácora</button>
+      <button id="saveNoteBtn" class="btn-primary" onclick="saveNoteEntry()">Agregar a su Bitácora</button>
+      <button id="cancelEditNoteBtn" class="btn-secondary hidden" style="width:100%; margin-top:8px;" onclick="cancelEditNote()">Cancelar edición</button>
+
+      <div id="notesFilterBar" class="filter-pills hidden" style="margin-top:12px; margin-bottom:2px;">
+        <button class="pill-btn active" onclick="setNotesFilter('all', this)">Todas</button>
+        <button class="pill-btn" onclick="setNotesFilter('Antojo', this)">🍫 Antojos</button>
+        <button class="pill-btn" onclick="setNotesFilter('Señal', this)">🔥 Señales</button>
+        <button class="pill-btn" onclick="setNotesFilter('Plan', this)">✨ Planes</button>
+        <button class="pill-btn" onclick="setNotesFilter('Evitar', this)">⚠️ Evitar</button>
+      </div>
+
       <div id="notesLogList" class="sensitive-text" style="margin-top:6px;"></div>
     </div>
 
@@ -708,12 +805,19 @@
 
     <!-- Configuración base opcional del perfil -->
     <div class="card-box">
-      <h3>⚙️ Ajuste Base de Ciclo (Opcional)</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Referencia inicial cuando aún hay pocos registros (por defecto 29 días).</p>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <input type="number" id="baseCycleInput" min="21" max="45" placeholder="29" />
-        <button class="btn-secondary" style="white-space:nowrap;" onclick="saveBaseCycle()">Guardar</button>
+      <h3>⚙️ Parámetros del Perfil (Opcional)</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Ajusta la duración habitual de su ciclo y los días que suele durar su periodo.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:4px;">Ciclo base (21–45 días)</label>
+          <input type="number" id="baseCycleInput" min="21" max="45" placeholder="29" />
+        </div>
+        <div>
+          <label style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:4px;">Duración periodo (2–8 días)</label>
+          <input type="number" id="periodLengthInput" min="2" max="8" placeholder="5" />
+        </div>
       </div>
+      <button class="btn-secondary" style="width:100%;" onclick="saveProfileParams()">Guardar parámetros</button>
     </div>
 
     <button class="btn-danger" style="width:100%; margin-top:6px; padding:10px;" onclick="deleteCurrentProfile()">Eliminar este perfil</button>
@@ -738,6 +842,20 @@
     </div>
   </div>
 
+  <!-- MODAL CONFIGURAR PIN -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>🔒 PIN de Privacidad</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Protege la apertura de SyncCycle con un PIN local de 4 dígitos.</p>
+      <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="Nuevo PIN (4 dígitos)" style="text-align:center; font-size:1.15rem; letter-spacing:0.3em; margin-bottom:12px;" />
+      <div style="display:flex; gap:10px; margin-bottom:8px;">
+        <button class="btn-secondary" style="flex:1;" onclick="closeModals()">Cancelar</button>
+        <button class="btn-primary" style="flex:1; margin-top:0;" onclick="saveNewPin()">Guardar PIN</button>
+      </div>
+      <button id="removePinBtn" class="btn-danger hidden" style="width:100%; padding:9px;" onclick="removePin()">Desactivar PIN actual</button>
+    </div>
+  </div>
+
   <!-- MODAL RESPALDO -->
   <div id="backupModal" class="modal-backdrop">
     <div class="modal">
@@ -754,14 +872,32 @@
     const STORAGE_KEY = "synccycle_data_v1";
     const BACKUP_META_KEY = "synccycle_last_backup";
     const DISCREET_KEY = "synccycle_discreet";
+    const PIN_KEY = "synccycle_pin";
 
-    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { profiles: {} };
+    let appData = { profiles: {} };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) appData = JSON.parse(raw);
+    } catch (e) {
+      appData = { profiles: {} };
+    }
+
     let activeProfileId = null;
+    let editingNoteId = null;
+    let currentHomeFilter = "all";
+    let currentNotesFilter = "all";
 
-    // Migración automática de perfiles antiguos (notes string -> noteEntries array)
     function normalizeProfiles() {
       let changed = false;
-      Object.values(appData.profiles || {}).forEach(p => {
+      if (!appData || typeof appData !== "object") {
+        appData = { profiles: {} };
+        changed = true;
+      }
+      if (!appData.profiles || typeof appData.profiles !== "object") {
+        appData.profiles = {};
+        changed = true;
+      }
+      Object.values(appData.profiles).forEach(p => {
         if (!Array.isArray(p.dates)) {
           p.dates = [];
           changed = true;
@@ -818,6 +954,12 @@
       return `${formatShortDate(start)} – ${formatShortDate(end)}`;
     }
 
+    function formatRelativeHint(daysDiff, spreadDays) {
+      if (Math.abs(daysDiff) <= spreadDays) return "Activa ahora";
+      if (daysDiff > 0) return `En ${daysDiff} ${daysDiff === 1 ? "día" : "días"}`;
+      return `Hace ${Math.abs(daysDiff)} ${Math.abs(daysDiff) === 1 ? "día" : "días"}`;
+    }
+
     function addDays(dateObj, days) {
       const res = new Date(dateObj);
       res.setDate(res.getDate() + days);
@@ -861,6 +1003,9 @@
       const baseCycle = (profile.baseCycle && profile.baseCycle >= 21 && profile.baseCycle <= 45)
         ? Number(profile.baseCycle)
         : 29;
+      const periodLength = (profile.periodLength && profile.periodLength >= 2 && profile.periodLength <= 8)
+        ? Number(profile.periodLength)
+        : 5;
 
       let avgCycle = baseCycle;
       const intervals = [];
@@ -884,15 +1029,11 @@
         }
       }
 
-      // Cálculo de porcentaje de confianza progresivo
       let confidence = 38;
       if (dateObjs.length === 1) {
         confidence = profile.baseCycle ? 46 : 38;
       } else {
-        // Sube con la cantidad de registros
         confidence = Math.min(82, 46 + (dateObjs.length - 1) * 11);
-
-        // Ajuste por regularidad entre intervalos reales
         if (intervals.length >= 2) {
           const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
           const variance = intervals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / intervals.length;
@@ -903,14 +1044,12 @@
         }
       }
 
-      // Bonus por señales/observaciones fechadas en la bitácora
       const signalNotes = (profile.noteEntries || []).filter(
         n => n.tag.includes("Señal") || n.tag.includes("Antojo")
       ).length;
       confidence += Math.min(8, signalNotes * 2);
       confidence = Math.max(30, Math.min(92, Math.round(confidence)));
 
-      // Amplitud de ventana según confianza
       let windowSpread = 2;
       if (confidence >= 80) windowSpread = 1;
       else if (confidence < 55) windowSpread = 3;
@@ -922,7 +1061,6 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      // Proyección autónoma hacia adelante si el último registro fue en meses anteriores
       let currentCycleStart = new Date(lastRecorded);
       let nextPeriod = addDays(currentCycleStart, avgCycle);
       let isProjected = false;
@@ -941,7 +1079,6 @@
       const daysToPeak = diffDays(today, peakLibido);
       const daysToPms = diffDays(today, pmsStart);
 
-      // Próximos 3 ciclos estimados
       const upcomingCycles = [];
       for (let c = 0; c < 3; c++) {
         const pDate = addDays(nextPeriod, avgCycle * c);
@@ -954,20 +1091,28 @@
         });
       }
 
+      const pinnedNote = getPinnedOrLatestNote(profile);
       let priority = 4;
+      let advice = pinnedNote
+        ? `Estado estable. Ten a mano su apunte clave: ${pinnedNote}.`
+        : "Estado estable y buena disposición para conversar o coordinar un panorama sin apuros.";
+
       let status = {
         type: "neutral",
         label: isProjected ? "✨ Fase Neutra (Calc.)" : "✨ Fase Neutra",
         detail: `Próximo probable en ${daysToNext}d (${formatWindow(nextPeriod, windowSpread)})`
       };
 
-      if (daysSinceStart >= 0 && daysSinceStart <= 4) {
+      if (daysSinceStart >= 0 && daysSinceStart < periodLength) {
         priority = 2;
         status = {
           type: "period",
           label: isProjected ? "🩸 Periodo Probable" : "🩸 En Periodo",
-          detail: `Día ${daysSinceStart + 1} del ciclo • Cuidado y antojos`
+          detail: `Día ${daysSinceStart + 1} de ${periodLength} • Cuidado y antojos`
         };
+        advice = pinnedNote
+          ? `Prioriza comodidad, cero presión y un detalle dulce. Su nota clave: ${pinnedNote}.`
+          : "Prioriza planes cómodos, empatía y algún antojo dulce; evita discusiones innecesarias.";
       } else if (Math.abs(daysToPeak) <= 2) {
         priority = 1;
         status = {
@@ -977,6 +1122,9 @@
             ? `¡Hoy es día pico probable! (${formatWindow(peakLibido, windowSpread)})`
             : `Ventana activa (${daysToPeak > 0 ? 'en ' + daysToPeak + 'd' : 'hace ' + Math.abs(daysToPeak) + 'd'})`
         };
+        advice = pinnedNote
+          ? `Momento ideal para proponer salida o acercamiento. Recuerda: ${pinnedNote}.`
+          : "Alta receptividad y energía social: buen momento para tomar la iniciativa o invitarla a salir.";
       } else if (daysToNext > 0 && daysToNext <= 5) {
         priority = 3;
         status = {
@@ -984,6 +1132,9 @@
           label: isProjected ? "⚡ SPM Probable" : "⚡ Posible Irritabilidad (SPM)",
           detail: `Periodo probable en ${daysToNext}d • Buen momento para detalles`
         };
+        advice = pinnedNote
+          ? `Posible sensibilidad alta: suma puntos con paciencia y su favorito (${pinnedNote}).`
+          : "Posible sensibilidad o cansancio previo al periodo: suma puntos con paciencia y detalles simples.";
       }
 
       return {
@@ -994,6 +1145,7 @@
         peakLibido,
         pmsStart,
         avgCycle,
+        periodLength,
         daysToNext,
         daysToPeak,
         daysToPms,
@@ -1004,8 +1156,63 @@
         signalNotes,
         upcomingCycles,
         priority,
+        advice,
         status
       };
+    }
+
+    // Seguridad PIN y Modo Discreto
+    function checkInitialLock() {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      updatePinButtonUI();
+      if (savedPin) {
+        document.getElementById("lockScreen").classList.remove("hidden");
+        setTimeout(() => document.getElementById("unlockPinInput").focus(), 100);
+      }
+    }
+
+    function verifyUnlockPin() {
+      const entered = document.getElementById("unlockPinInput").value.trim();
+      const saved = localStorage.getItem(PIN_KEY);
+      if (entered === saved) {
+        document.getElementById("unlockPinInput").value = "";
+        document.getElementById("lockScreen").classList.add("hidden");
+      } else {
+        showInAppToast("PIN incorrecto", "Intenta nuevamente con tus 4 dígitos.");
+        document.getElementById("unlockPinInput").value = "";
+      }
+    }
+
+    function updatePinButtonUI() {
+      const hasPin = Boolean(localStorage.getItem(PIN_KEY));
+      const btn = document.getElementById("pinBtn");
+      btn.classList.toggle("active-toggle", hasPin);
+      btn.textContent = hasPin ? "🔐" : "🔒";
+    }
+
+    function handlePinButton() {
+      const hasPin = Boolean(localStorage.getItem(PIN_KEY));
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("removePinBtn").classList.toggle("hidden", !hasPin);
+      document.getElementById("pinModal").classList.add("active");
+    }
+
+    function saveNewPin() {
+      const val = document.getElementById("newPinInput").value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        return showInAppToast("Formato inválido", "El PIN debe tener exactamente 4 números.");
+      }
+      localStorage.setItem(PIN_KEY, val);
+      updatePinButtonUI();
+      closeModals();
+      showInAppToast("🔐 PIN activado", "Se solicitará al abrir SyncCycle.");
+    }
+
+    function removePin() {
+      localStorage.removeItem(PIN_KEY);
+      updatePinButtonUI();
+      closeModals();
+      showInAppToast("PIN desactivado", "La app abrirá directamente sin bloqueo.");
     }
 
     function toggleDiscreetMode() {
@@ -1074,11 +1281,19 @@
       return `<div class="${className}">${initial}</div>`;
     }
 
+    function setHomeFilter(filter, btnEl) {
+      currentHomeFilter = filter;
+      document.querySelectorAll("#homeFilterPills .pill-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderHome();
+    }
+
     function renderHome() {
       renderBackupReminder();
       const listEl = document.getElementById("profilesList");
       const alertsEl = document.getElementById("alertsContainer");
       const searchContainer = document.getElementById("searchBarContainer");
+      const filterPills = document.getElementById("homeFilterPills");
       const countLabel = document.getElementById("profilesCountLabel");
 
       listEl.innerHTML = "";
@@ -1087,6 +1302,7 @@
       const ids = Object.keys(appData.profiles);
       countLabel.textContent = ids.length > 0 ? `${ids.length}` : "";
       searchContainer.classList.toggle("hidden", ids.length < 3);
+      filterPills.classList.toggle("hidden", ids.length < 2);
 
       if (ids.length === 0) {
         listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Toca el botón <b>+</b> abajo a la derecha para agregar el primer perfil.</div>`;
@@ -1095,13 +1311,12 @@
 
       const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
 
-      const enriched = ids
+      const allEnriched = ids
         .map(id => {
           const p = appData.profiles[id];
           const stats = analyzeProfile(p);
           return { id, p, stats };
         })
-        .filter(item => !query || item.p.name.toLowerCase().includes(query))
         .sort((a, b) => {
           const pa = a.stats ? a.stats.priority : 99;
           const pb = b.stats ? b.stats.priority : 99;
@@ -1113,64 +1328,80 @@
 
       let alertsHTML = "";
 
-      enriched.forEach(({ id, p, stats }) => {
-        if (stats) {
-          const pinnedNote = getPinnedOrLatestNote(p);
-          const noteHint = pinnedNote ? ` • ${pinnedNote}` : "";
-          const confTag = `<span class="confidence-pill">${stats.confidence}%</span>`;
+      allEnriched.forEach(({ id, p, stats }) => {
+        if (!stats) return;
+        const pinnedNote = getPinnedOrLatestNote(p);
+        const noteHint = pinnedNote ? ` • ${pinnedNote}` : "";
+        const confTag = `<span class="confidence-pill">${stats.confidence}%</span>`;
 
-          if (stats.status.type === "ovulation") {
-            alertsHTML += `
-              <div class="alert-card ovulation" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🔥 <span class="sensitive-text">${p.name}</span> en Pico de Líbido ${confTag}</h4>
-                  <p>${stats.status.detail}<span class="sensitive-text">${noteHint}</span></p>
-                </div>
-              </div>`;
-          } else if (stats.status.type === "pms") {
-            alertsHTML += `
-              <div class="alert-card pms" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🍫 <span class="sensitive-text">${p.name}</span> en fase premenstrual ${confTag}</h4>
-                  <p>Periodo probable en ${stats.daysToNext} días<span class="sensitive-text">${noteHint}</span></p>
-                </div>
-              </div>`;
-          } else if (stats.status.type === "period") {
-            alertsHTML += `
-              <div class="alert-card period" onclick="openDetail('${id}')">
-                ${renderAvatarHTML(p, "alert-avatar")}
-                <div class="alert-body">
-                  <h4>🩸 <span class="sensitive-text">${p.name}</span> en periodo probable ${confTag}</h4>
-                  <p>${stats.status.detail}<span class="sensitive-text">${noteHint}</span></p>
-                </div>
-              </div>`;
-          }
-        }
-
-        const badgeHTML = stats
-          ? `<span class="badge ${stats.status.type}">${stats.status.label}</span><div class="profile-sub">${stats.status.detail}</div>`
-          : `<span class="badge neutral">Sin fechas</span><div class="profile-sub">Toca para registrar su primer dato</div>`;
-
-        const confHTML = stats ? `<span class="confidence-pill">${stats.confidence}% prob.</span>` : "";
-        const activityText = getLastActivityText(p);
-
-        listEl.innerHTML += `
-          <div class="profile-card" onclick="openDetail('${id}')">
-            ${renderAvatarHTML(p, "avatar")}
-            <div class="profile-info">
-              <div class="profile-header-row">
-                <div class="profile-name sensitive-text">${p.name}</div>
-                ${confHTML}
+        if (stats.status.type === "ovulation") {
+          alertsHTML += `
+            <div class="alert-card ovulation" onclick="openDetail('${id}')">
+              ${renderAvatarHTML(p, "alert-avatar")}
+              <div class="alert-body">
+                <h4>🔥 <span class="sensitive-text">${p.name}</span> en Pico de Líbido ${confTag}</h4>
+                <p>${stats.status.detail}<span class="sensitive-text">${noteHint}</span></p>
               </div>
-              ${badgeHTML}
-              <div class="profile-meta">${activityText}</div>
-            </div>
-            <div style="color:var(--muted); font-size:1.2rem;">›</div>
-          </div>
-        `;
+            </div>`;
+        } else if (stats.status.type === "pms") {
+          alertsHTML += `
+            <div class="alert-card pms" onclick="openDetail('${id}')">
+              ${renderAvatarHTML(p, "alert-avatar")}
+              <div class="alert-body">
+                <h4>🍫 <span class="sensitive-text">${p.name}</span> en fase premenstrual ${confTag}</h4>
+                <p>Periodo probable en ${stats.daysToNext} días<span class="sensitive-text">${noteHint}</span></p>
+              </div>
+            </div>`;
+        } else if (stats.status.type === "period") {
+          alertsHTML += `
+            <div class="alert-card period" onclick="openDetail('${id}')">
+              ${renderAvatarHTML(p, "alert-avatar")}
+              <div class="alert-body">
+                <h4>🩸 <span class="sensitive-text">${p.name}</span> en periodo probable ${confTag}</h4>
+                <p>${stats.status.detail}<span class="sensitive-text">${noteHint}</span></p>
+              </div>
+            </div>`;
+        }
       });
+
+      const filtered = allEnriched.filter(({ p, stats }) => {
+        if (query && !p.name.toLowerCase().includes(query)) return false;
+        if (currentHomeFilter === "active") {
+          return stats && stats.status.type !== "neutral";
+        }
+        if (currentHomeFilter === "neutral") {
+          return !stats || stats.status.type === "neutral";
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted); font-size:0.86rem;">No hay perfiles que coincidan con este filtro.</div>`;
+      } else {
+        filtered.forEach(({ id, p, stats }) => {
+          const badgeHTML = stats
+            ? `<span class="badge ${stats.status.type}">${stats.status.label}</span><div class="profile-sub">${stats.status.detail}</div>`
+            : `<span class="badge neutral">Sin fechas</span><div class="profile-sub">Toca para registrar su primer dato</div>`;
+
+          const confHTML = stats ? `<span class="confidence-pill">${stats.confidence}% prob.</span>` : "";
+          const activityText = getLastActivityText(p);
+
+          listEl.innerHTML += `
+            <div class="profile-card" onclick="openDetail('${id}')">
+              ${renderAvatarHTML(p, "avatar")}
+              <div class="profile-info">
+                <div class="profile-header-row">
+                  <div class="profile-name sensitive-text">${p.name}</div>
+                  ${confHTML}
+                </div>
+                ${badgeHTML}
+                <div class="profile-meta">${activityText}</div>
+              </div>
+              <div style="color:var(--muted); font-size:1.2rem;">›</div>
+            </div>
+          `;
+        });
+      }
 
       if (alertsHTML) {
         alertsEl.innerHTML = `<div class="section-title">⚡ Alertas y Sugerencias de Hoy</div>` + alertsHTML;
@@ -1179,6 +1410,9 @@
 
     function openDetail(id) {
       activeProfileId = id;
+      editingNoteId = null;
+      currentNotesFilter = "all";
+
       const p = appData.profiles[id];
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("fabAdd").classList.add("hidden");
@@ -1189,19 +1423,26 @@
       document.getElementById("newDateInput").value = toISODate(new Date());
       document.getElementById("noteDateInput").value = toISODate(new Date());
       document.getElementById("newNoteText").value = "";
+      document.getElementById("saveNoteBtn").textContent = "Agregar a su Bitácora";
+      document.getElementById("cancelEditNoteBtn").classList.add("hidden");
       document.getElementById("baseCycleInput").value = p.baseCycle || "";
+      document.getElementById("periodLengthInput").value = p.periodLength || "";
 
       const stats = analyzeProfile(p);
       const statsEl = document.getElementById("detailStats");
       const badgeEl = document.getElementById("detailStatusBadge");
       const infoEl = document.getElementById("detailCycleInfo");
+      const adviceBox = document.getElementById("detailAdviceBox");
       const precCard = document.getElementById("detailPrecisionCard");
       const futureCard = document.getElementById("futureCyclesCard");
       const futureList = document.getElementById("futureCyclesList");
 
       if (stats) {
         badgeEl.innerHTML = `<span class="badge ${stats.status.type}">${stats.status.label}</span>`;
-        infoEl.textContent = `Ciclo base/promedio: ${stats.avgCycle} días • ${getLastActivityText(p)}`;
+        infoEl.textContent = `Ciclo: ${stats.avgCycle}d • Periodo: ${stats.periodLength}d • ${getLastActivityText(p)}`;
+
+        adviceBox.classList.remove("hidden");
+        adviceBox.innerHTML = `<strong>💡 Sugerencia práctica de hoy</strong><span class="sensitive-text">${stats.advice}</span>`;
 
         precCard.classList.remove("hidden");
         precCard.innerHTML = `
@@ -1221,17 +1462,17 @@
           <div class="stat-box ovulation">
             <div class="stat-label">🔥 Ventana Pico Líbido</div>
             <div class="stat-value">${formatWindow(stats.peakLibido, stats.windowSpread)}</div>
-            <div class="stat-hint">Centro: ${formatDate(stats.peakLibido)}</div>
+            <div class="stat-hint">${formatRelativeHint(stats.daysToPeak, stats.windowSpread)} • ${formatDate(stats.peakLibido)}</div>
           </div>
           <div class="stat-box pms">
             <div class="stat-label">⚡ Inicio SPM Probable</div>
             <div class="stat-value">${formatWindow(stats.pmsStart, stats.windowSpread)}</div>
-            <div class="stat-hint">Centro: ${formatDate(stats.pmsStart)}</div>
+            <div class="stat-hint">${formatRelativeHint(stats.daysToPms, stats.windowSpread)} • ${formatDate(stats.pmsStart)}</div>
           </div>
           <div class="stat-box period">
             <div class="stat-label">🩸 Próximo Periodo</div>
             <div class="stat-value">${formatWindow(stats.nextPeriod, stats.windowSpread)}</div>
-            <div class="stat-hint">Estimado: ${formatDate(stats.nextPeriod)}</div>
+            <div class="stat-hint">${formatRelativeHint(stats.daysToNext, stats.windowSpread)} • ${formatDate(stats.nextPeriod)}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">📆 Último Dato Real</div>
@@ -1250,6 +1491,7 @@
       } else {
         badgeEl.innerHTML = `<span class="badge neutral">Sin registros</span>`;
         infoEl.textContent = "Agrega una fecha abajo para iniciar el cálculo";
+        adviceBox.classList.add("hidden");
         precCard.classList.add("hidden");
         futureCard.classList.add("hidden");
         statsEl.innerHTML = "";
@@ -1273,15 +1515,36 @@
       }
     }
 
+    function setNotesFilter(tagKeyword, btnEl) {
+      currentNotesFilter = tagKeyword;
+      document.querySelectorAll("#notesFilterBar .pill-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (activeProfileId) renderNotesLog(appData.profiles[activeProfileId]);
+    }
+
     function renderNotesLog(profile) {
       const listEl = document.getElementById("notesLogList");
+      const filterBar = document.getElementById("notesFilterBar");
       const entries = profile.noteEntries || [];
+
+      filterBar.classList.toggle("hidden", entries.length < 3);
+
       if (entries.length === 0) {
         listEl.innerHTML = `<p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">Sin apuntes aún. Agrega antojos, señales o datos que surjan en conversación.</p>`;
         return;
       }
 
-      const sortedEntries = [...entries].sort((a, b) => {
+      const filtered = entries.filter(n => {
+        if (currentNotesFilter === "all") return true;
+        return (n.tag || "").includes(currentNotesFilter);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">Sin apuntes en esta categoría.</p>`;
+        return;
+      }
+
+      const sortedEntries = [...filtered].sort((a, b) => {
         if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
         return (b.date || "").localeCompare(a.date || "");
       });
@@ -1295,13 +1558,37 @@
           <div class="note-text">${n.text}</div>
           <div class="note-actions">
             <button class="mini-btn ${n.pinned ? "active" : ""}" onclick="togglePinNote('${n.id}')">${n.pinned ? "★ Destacada" : "☆ Destacar"}</button>
+            <button class="mini-btn" onclick="startEditNote('${n.id}')">✏️ Editar</button>
             <button class="mini-btn" onclick="deleteNoteEntry('${n.id}')">Borrar</button>
           </div>
         </div>
       `).join("");
     }
 
-    function addNoteEntry() {
+    function startEditNote(noteId) {
+      if (!activeProfileId) return;
+      const p = appData.profiles[activeProfileId];
+      const note = (p.noteEntries || []).find(n => n.id === noteId);
+      if (!note) return;
+
+      editingNoteId = noteId;
+      document.getElementById("noteTagInput").value = note.tag;
+      document.getElementById("noteDateInput").value = note.date || toISODate(new Date());
+      document.getElementById("newNoteText").value = note.text;
+      document.getElementById("saveNoteBtn").textContent = "Guardar cambios de la nota";
+      document.getElementById("cancelEditNoteBtn").classList.remove("hidden");
+      document.getElementById("newNoteText").focus();
+    }
+
+    function cancelEditNote() {
+      editingNoteId = null;
+      document.getElementById("newNoteText").value = "";
+      document.getElementById("noteDateInput").value = toISODate(new Date());
+      document.getElementById("saveNoteBtn").textContent = "Agregar a su Bitácora";
+      document.getElementById("cancelEditNoteBtn").classList.add("hidden");
+    }
+
+    function saveNoteEntry() {
       if (!activeProfileId) return;
       const text = document.getElementById("newNoteText").value.trim();
       if (!text) return showInAppToast("Nota vacía", "Escribe un antojo, señal o dato antes de guardar.");
@@ -1310,6 +1597,18 @@
 
       const p = appData.profiles[activeProfileId];
       if (!Array.isArray(p.noteEntries)) p.noteEntries = [];
+
+      if (editingNoteId) {
+        const idx = p.noteEntries.findIndex(n => n.id === editingNoteId);
+        if (idx !== -1) {
+          p.noteEntries[idx] = { ...p.noteEntries[idx], tag, date, text };
+        }
+        editingNoteId = null;
+        saveData();
+        openDetail(activeProfileId);
+        showInAppToast("Nota actualizada", "Se guardaron los cambios en su bitácora.");
+        return;
+      }
 
       const isFirst = p.noteEntries.length === 0;
       p.noteEntries.unshift({
@@ -1343,27 +1642,40 @@
       if (!activeProfileId) return;
       const p = appData.profiles[activeProfileId];
       p.noteEntries = p.noteEntries.filter(n => n.id !== noteId);
+      if (editingNoteId === noteId) editingNoteId = null;
       saveData();
       openDetail(activeProfileId);
     }
 
-    function saveBaseCycle() {
+    function saveProfileParams() {
       if (!activeProfileId) return;
-      const val = Number(document.getElementById("baseCycleInput").value);
-      if (!val) {
+      const cycleVal = Number(document.getElementById("baseCycleInput").value);
+      const periodVal = Number(document.getElementById("periodLengthInput").value);
+
+      if (!cycleVal) {
         delete appData.profiles[activeProfileId].baseCycle;
-      } else if (val < 21 || val > 45) {
-        return showInAppToast("Valor fuera de rango", "Ingresa una duración entre 21 y 45 días.");
+      } else if (cycleVal < 21 || cycleVal > 45) {
+        return showInAppToast("Ciclo fuera de rango", "Ingresa una duración entre 21 y 45 días.");
       } else {
-        appData.profiles[activeProfileId].baseCycle = val;
+        appData.profiles[activeProfileId].baseCycle = cycleVal;
       }
+
+      if (!periodVal) {
+        delete appData.profiles[activeProfileId].periodLength;
+      } else if (periodVal < 2 || periodVal > 8) {
+        return showInAppToast("Periodo fuera de rango", "Ingresa una duración entre 2 y 8 días.");
+      } else {
+        appData.profiles[activeProfileId].periodLength = periodVal;
+      }
+
       saveData();
       openDetail(activeProfileId);
-      showInAppToast("Referencia actualizada", "Se recalculó la proyección del perfil.");
+      showInAppToast("Parámetros guardados", "Se recalculó la proyección del perfil.");
     }
 
     function showHome() {
       activeProfileId = null;
+      editingNoteId = null;
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("homeView").classList.remove("hidden");
       document.getElementById("fabAdd").classList.remove("hidden");
@@ -1604,6 +1916,7 @@
     }
 
     // Inicializar
+    checkInitialLock();
     applySavedDiscreetMode();
     normalizeProfiles();
     renderHome();
