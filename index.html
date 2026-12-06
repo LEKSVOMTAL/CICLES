@@ -835,36 +835,103 @@
       }
     }
 
-    function requestNotifications() {
+    function showInAppToast(title, body) {
+      let toast = document.getElementById("syncToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "syncToast";
+        toast.style.cssText = `
+          position: fixed;
+          top: 72px;
+          left: 16px;
+          right: 16px;
+          max-width: 508px;
+          margin: 0 auto;
+          background: #222634;
+          border: 1px solid #ec4899;
+          color: #f3f4f6;
+          padding: 12px 14px;
+          border-radius: 12px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+          z-index: 200;
+          font-size: 0.85rem;
+          line-height: 1.35;
+        `;
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = `<strong style="display:block; margin-bottom:3px;">${title}</strong><span style="color:#d1d5db;">${body}</span>`;
+      toast.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 4500);
+    }
+
+    async function pushSystemNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && typeof reg.showNotification === "function") {
+            await reg.showNotification(title, {
+              body,
+              icon: "./icon.png",
+              badge: "./icon.png"
+            });
+            return true;
+          }
+        }
+        new Notification(title, { body, icon: "./icon.png" });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function requestNotifications() {
       if (!("Notification" in window)) {
-        alert("Tu navegador no soporta notificaciones nativas, pero verás todas las alertas en la pantalla principal al abrir la app.");
+        showInAppToast("Alertas en la app", "Este navegador no expone notificaciones del sistema; verás las alertas arriba al abrir SyncCycle.");
         return;
       }
-      Notification.requestPermission().then(perm => {
-        if (perm === "granted") {
-          new Notification("SyncCycle Activado", {
-            body: "Recibirás avisos cuando algún perfil entre en ovulación o fase premenstrual."
-          });
-          checkAndNotify();
-        } else {
-          alert("Permiso de notificaciones denegado. Revisa los ajustes del navegador.");
+
+      if (Notification.permission === "denied") {
+        showInAppToast("Permiso bloqueado", "Activa las notificaciones para Chrome en Ajustes del teléfono si quieres avisos externos.");
+        return;
+      }
+
+      const perm = Notification.permission === "granted"
+        ? "granted"
+        : await Notification.requestPermission();
+
+      if (perm === "granted") {
+        const sent = await pushSystemNotification(
+          "SyncCycle Activado",
+          "Avisos configurados para ovulación y fase premenstrual."
+        );
+        if (!sent) {
+          showInAppToast("Avisos activos dentro de la app", "El sistema no mostró la notificación push, pero las alertas aparecen en pantalla al entrar.");
         }
-      });
+        await checkAndNotify();
+      } else {
+        showInAppToast("Permiso no concedido", "Las alertas seguirán visibles arriba al abrir la app.");
+      }
     }
 
-    function checkAndNotify() {
+    async function checkAndNotify() {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
-      Object.values(appData.profiles).forEach(p => {
+      for (const p of Object.values(appData.profiles)) {
         const stats = analyzeProfile(p);
-        if (!stats) return;
+        if (!stats) continue;
         if (stats.status.type === "ovulation") {
-          new Notification(`🔥 Pico de Líbido: ${p.name}`, { body: stats.status.detail });
+          await pushSystemNotification(`🔥 Pico de Líbido: ${p.name}`, stats.status.detail);
         } else if (stats.status.type === "pms") {
-          new Notification(`🍫 Fase Premenstrual: ${p.name}`, { body: `Periodo en ${stats.daysToNext} días. ${p.notes || 'Buen momento para un detalle.'}` });
+          await pushSystemNotification(
+            `🍫 Fase Premenstrual: ${p.name}`,
+            `Periodo en ${stats.daysToNext} días. ${p.notes || "Buen momento para un detalle."}`
+          );
         }
-      });
+      }
     }
-
     function exportData() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
