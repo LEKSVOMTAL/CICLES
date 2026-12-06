@@ -37,10 +37,11 @@ def calculate_cycle_stats(dates_list):
   next_period = last_date + timedelta(days=avg_cycle)
   peak_libido = next_period - timedelta(days=14)
 
+  # Formato corto DD/MM/AAAA para mejor visualización
   return (
-      last_date.strftime("%Y-%m-%d"),
-      next_period.strftime("%Y-%m-%d"),
-      peak_libido.strftime("%Y-%m-%d"),
+      last_date.strftime("%d/%m/%Y"),
+      next_period.strftime("%d/%m/%Y"),
+      peak_libido.strftime("%d/%m/%Y"),
       avg_cycle,
       [d.strftime("%Y-%m-%d") for d in sorted_dates],
   )
@@ -50,7 +51,19 @@ st.set_page_config(
     page_title="Registro y Estimación de Ciclos", page_icon="🩸", layout="centered"
 )
 
-st.title("🩸 Gestor y Estimador de Ciclos Menstruales")
+# Ajuste de tamaño de letra en las tarjetas para evitar cortes
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] {
+        font-size: 1.6rem !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.title("🩸 Gestor y Estimador de Ciclos")
 st.markdown(
     "Lleva el registro de múltiples perfiles, calcula próximas fechas y estima"
     " ventanas de mayor actividad hormonal."
@@ -109,16 +122,21 @@ if selected_profile != "-- Seleccionar --":
     )
 
     st.markdown("### 📊 Estimaciones Actuales")
-    metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
-    metric_col1.metric("Último Periodo", last_p)
-    metric_col2.metric("Duración Promedio", f"{avg_c} días")
-    metric_col3.metric("Próxima Menstruación", next_p)
-    metric_col4.metric("Pico de Líbido / Ovulación", peak_l)
+    # Fila 1: Último periodo y duración
+    row1_col1, row1_col2 = st.columns(2)
+    row1_col1.metric("Último Periodo", last_p)
+    row1_col2.metric("Duración Promedio", f"{avg_c} días")
+
+    # Fila 2: Próxima menstruación y pico de líbido
+    row2_col1, row2_col2 = st.columns(2)
+    row2_col1.metric("Próxima Menstruación", next_p)
+    row2_col2.metric("Pico de Líbido / Ovulación", peak_l)
 
     st.markdown("### 📅 Historial de Fechas Registradas")
     for d in reversed(sorted_d):
+      formatted_hist = datetime.strptime(d, "%Y-%m-%d").strftime("%d/%m/%Y")
       col_date, col_del = st.columns([4, 1])
-      col_date.text(f"• {d}")
+      col_date.text(f"• {formatted_hist}")
       if col_del.button("Eliminar", key=f"del_{selected_profile}_{d}"):
         data[selected_profile]["dates"].remove(d)
         save_data(data)
