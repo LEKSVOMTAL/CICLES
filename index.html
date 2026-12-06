@@ -1091,11 +1091,17 @@
         });
       }
 
+      const entries = profile.noteEntries || [];
       const pinnedNote = getPinnedOrLatestNote(profile);
+      const avoidEntry = entries.find(n => (n.tag || "").includes("Evitar"));
+      const planEntry = entries.find(n => (n.tag || "").includes("Plan"));
+
       let priority = 4;
-      let advice = pinnedNote
-        ? `Estado estable. Ten a mano su apunte clave: ${pinnedNote}.`
-        : "Estado estable y buena disposición para conversar o coordinar un panorama sin apuros.";
+      let advice = planEntry
+        ? `Buen momento para un plan tipo: "${planEntry.text}".${pinnedNote ? ` Nota clave: ${pinnedNote}.` : ""}`
+        : pinnedNote
+          ? `Estado estable. Ten a mano su apunte clave: ${pinnedNote}.`
+          : "Estado estable y buena disposición para conversar o coordinar un panorama sin apuros.";
 
       let status = {
         type: "neutral",
@@ -1110,9 +1116,12 @@
           label: isProjected ? "🩸 Periodo Probable" : "🩸 En Periodo",
           detail: `Día ${daysSinceStart + 1} de ${periodLength} • Cuidado y antojos`
         };
-        advice = pinnedNote
-          ? `Prioriza comodidad, cero presión y un detalle dulce. Su nota clave: ${pinnedNote}.`
-          : "Prioriza planes cómodos, empatía y algún antojo dulce; evita discusiones innecesarias.";
+        const basePeriodAdvice = daysSinceStart <= 1
+          ? "Primeros días de ciclo: prioriza descanso, comodidad y cero presión."
+          : "Etapa final del ciclo: acompaña con calma y retoma panoramas suaves si está animada.";
+        const avoidPart = avoidEntry ? ` Evitar: ${avoidEntry.text}.` : "";
+        const pinPart = pinnedNote ? ` (${pinnedNote})` : "";
+        advice = `${basePeriodAdvice}${avoidPart}${pinPart}`;
       } else if (Math.abs(daysToPeak) <= 2) {
         priority = 1;
         status = {
@@ -1122,9 +1131,11 @@
             ? `¡Hoy es día pico probable! (${formatWindow(peakLibido, windowSpread)})`
             : `Ventana activa (${daysToPeak > 0 ? 'en ' + daysToPeak + 'd' : 'hace ' + Math.abs(daysToPeak) + 'd'})`
         };
-        advice = pinnedNote
-          ? `Momento ideal para proponer salida o acercamiento. Recuerda: ${pinnedNote}.`
-          : "Alta receptividad y energía social: buen momento para tomar la iniciativa o invitarla a salir.";
+        advice = planEntry
+          ? `Alta receptividad: buen momento para proponer "${planEntry.text}".${pinnedNote ? ` ${pinnedNote}.` : ""}`
+          : pinnedNote
+            ? `Momento ideal para proponer salida o acercamiento. Recuerda: ${pinnedNote}.`
+            : "Alta receptividad y energía social: buen momento para tomar la iniciativa o invitarla a salir.";
       } else if (daysToNext > 0 && daysToNext <= 5) {
         priority = 3;
         status = {
@@ -1132,9 +1143,9 @@
           label: isProjected ? "⚡ SPM Probable" : "⚡ Posible Irritabilidad (SPM)",
           detail: `Periodo probable en ${daysToNext}d • Buen momento para detalles`
         };
-        advice = pinnedNote
-          ? `Posible sensibilidad alta: suma puntos con paciencia y su favorito (${pinnedNote}).`
-          : "Posible sensibilidad o cansancio previo al periodo: suma puntos con paciencia y detalles simples.";
+        const avoidPart = avoidEntry ? ` Evitar: ${avoidEntry.text}.` : "";
+        const pinPart = pinnedNote ? ` Dato: ${pinnedNote}.` : "";
+        advice = `Posible sensibilidad o cansancio previo: suma puntos con paciencia y detalles simples.${avoidPart}${pinPart}`;
       }
 
       return {
