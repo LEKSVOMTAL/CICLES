@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SyncCycle • Gestor Inteligente</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-elevated: #222634;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2d3244;
+      --accent: #ec4899;
+      --period: #ef4444;
+      --ovulation: #f59e0b;
+      --pms: #8b5cf6;
+      --neutral: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 18px 20px;
+      background: rgba(15, 17, 23, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Alertas inteligentes */
+    .alerts-section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .alert-card {
+      background: var(--card);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .alert-card.ovulation { border-left-color: var(--ovulation); background: linear-gradient(90deg, rgba(245,158,11,0.12), var(--card)); }
+    .alert-card.pms { border-left-color: var(--pms); background: linear-gradient(90deg, rgba(139,92,246,0.12), var(--card)); }
+    .alert-card.period { border-left-color: var(--period); background: linear-gradient(90deg, rgba(239,68,68,0.12), var(--card)); }
+
+    .alert-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--card-elevated);
+      flex-shrink: 0;
+    }
+
+    .alert-body h4 {
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+    }
+
+    .alert-body p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Lista de perfiles */
+    .profiles-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-card:active {
+      transform: scale(0.98);
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--card-elevated);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .badge.ovulation { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge.pms { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+    .badge.period { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge.neutral { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    .profile-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Vista detalle */
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .detail-avatar-wrap {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .detail-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--card-elevated);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .edit-photo-tag {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--accent);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--card);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .stat-box.ovulation .stat-value { color: #fbbf24; }
+    .stat-box.pms .stat-value { color: #c4b5fd; }
+    .stat-box.period .stat-value { color: #fca5a5; }
+
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-box h3 {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal h3 { margin-bottom: 14px; }
+
+    .fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="headerTitle">🔮 SyncCycle</h1>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-icon" onclick="requestNotifications()" title="Activar notificaciones">🔔</button>
+      <button class="btn-icon" onclick="openBackupModal()" title="Respaldo de datos">💾</button>
+    </div>
+  </header>
+
+  <!-- VISTA PRINCIPAL: DASHBOARD -->
+  <div id="homeView" class="container">
+    <div id="alertsContainer" class="alerts-section"></div>
+
+    <div class="section-title">Perfiles Registrados</div>
+    <div id="profilesList" class="profiles-grid"></div>
+  </div>
+
+  <!-- VISTA DETALLE DE PERFIL -->
+  <div id="detailView" class="container hidden">
+    <button class="btn-secondary" onclick="showHome()" style="margin-bottom: 14px;">← Volver al inicio</button>
+
+    <div class="detail-header">
+      <div class="detail-avatar-wrap" onclick="document.getElementById('photoInput').click()">
+        <div id="detailAvatar" class="detail-avatar"></div>
+        <div class="edit-photo-tag">📷</div>
+        <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+      </div>
+      <div style="flex:1;">
+        <h2 id="detailName" style="font-size:1.3rem; margin-bottom:4px;"></h2>
+        <div id="detailStatusBadge"></div>
+        <p id="detailCycleInfo" style="font-size:0.82rem; color:var(--muted); margin-top:4px;"></p>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="detailStats"></div>
+
+    <!-- Notas y Antojos -->
+    <div class="card-box">
+      <h3>🍫 Notas, Antojos y Estrategia</h3>
+      <textarea id="profileNotes" placeholder="Ej: Le gustan los chocolates amargos, helado de menta. Evitar temas densos 3 días antes del periodo..."></textarea>
+      <button class="btn-primary" onclick="saveNotes()">Guardar Notas</button>
+    </div>
+
+    <!-- Registrar nueva fecha -->
+    <div class="card-box">
+      <h3>🩸 Registrar Inicio de Periodo</h3>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <input type="date" id="newDateInput" />
+        <button class="btn-primary" style="margin-top:0; width:auto; white-space:nowrap;" onclick="addPeriodDate()">Agregar</button>
+      </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card-box">
+      <h3>📅 Historial de Periodos</h3>
+      <div id="historyList"></div>
+    </div>
+
+    <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="deleteCurrentProfile()">Eliminar este perfil</button>
+  </div>
+
+  <button id="fabAdd" class="fab" onclick="openNewProfileModal()">+</button>
+
+  <!-- MODAL NUEVO PERFIL -->
+  <div id="newProfileModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Nuevo Perfil</h3>
+      <input type="text" id="newProfileNameInput" placeholder="Nombre o alias (ej. Eve)" style="margin-bottom:12px;" />
+      <label style="font-size:0.82rem; color:var(--muted); display:block; margin-bottom:6px;">Foto opcional:</label>
+      <input type="file" id="newProfilePhotoInput" accept="image/*" style="margin-bottom:12px; font-size:0.85rem;" />
+      <textarea id="newProfileNotesInput" placeholder="Notas iniciales o antojos favoritos (opcional)..." style="margin-bottom:12px;"></textarea>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" style="flex:1;" onclick="closeModals()">Cancelar</button>
+        <button class="btn-primary" style="flex:1; margin-top:0;" onclick="createProfile()">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESPALDO -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Respaldo de Datos</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">Tus datos se guardan de forma privada en este teléfono. Exporta una copia si vas a cambiar de dispositivo.</p>
+      <button class="btn-primary" onclick="exportData()" style="margin-bottom:10px;">⬇️ Descargar Copia (.json)</button>
+      <button class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Copia</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+      <button class="btn-secondary" style="width:100%;" onclick="closeModals()">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "synccycle_data_v1";
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { profiles: {} };
+    let activeProfileId = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDate(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    function addDays(dateObj, days) {
+      const res = new Date(dateObj);
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    function diffDays(d1, d2) {
+      const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+      const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+      return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
+    }
+
+    function analyzeProfile(profile) {
+      if (!profile.dates || profile.dates.length === 0) return null;
+      const sorted = [...profile.dates].sort();
+      const dateObjs = sorted.map(parseDate);
+      const lastPeriod = dateObjs[dateObjs.length - 1];
+
+      let avgCycle = 32;
+      if (dateObjs.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < dateObjs.length; i++) {
+          sum += diffDays(dateObjs[i - 1], dateObjs[i]);
+        }
+        avgCycle = Math.round(sum / (dateObjs.length - 1));
+      }
+
+      const nextPeriod = addDays(lastPeriod, avgCycle);
+      const peakLibido = addDays(nextPeriod, -14);
+      const pmsStart = addDays(nextPeriod, -5);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const daysSinceLast = diffDays(lastPeriod, today);
+      const daysToNext = diffDays(today, nextPeriod);
+      const daysToPeak = diffDays(today, peakLibido);
+      const daysToPms = diffDays(today, pmsStart);
+
+      let status = { type: "neutral", label: "✨ Fase Neutra", detail: `Faltan ${daysToNext} días para su periodo` };
+
+      if (daysSinceLast >= 0 && daysSinceLast <= 4) {
+        status = { type: "period", label: "🩸 En Periodo", detail: `Día ${daysSinceLast + 1} del ciclo • Momento de cuidado y antojos` };
+      } else if (Math.abs(daysToPeak) <= 2) {
+        status = { type: "ovulation", label: "🔥 Pico de Líbido / Ovulación", detail: daysToPeak === 0 ? "¡Hoy es su día pico!" : `Ventana fértil (${daysToPeak > 0 ? 'en ' + daysToPeak + 'd' : 'hace ' + Math.abs(daysToPeak) + 'd'})` };
+      } else if (daysToNext > 0 && daysToNext <= 5) {
+        status = { type: "pms", label: "⚡ Posible Irritabilidad (SPM)", detail: `Periodo estimado en ${daysToNext} días • Buen momento para detalles` };
+      }
+
+      return {
+        sorted,
+        lastPeriod,
+        nextPeriod,
+        peakLibido,
+        pmsStart,
+        avgCycle,
+        daysToNext,
+        daysToPeak,
+        daysToPms,
+        status
+      };
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 240;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+          } else {
+            if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAvatarHTML(profile, className) {
+      if (profile.photo) {
+        return `<img src="${profile.photo}" class="${className}" alt="${profile.name}" />`;
+      }
+      const initial = profile.name.charAt(0).toUpperCase();
+      return `<div class="${className}">${initial}</div>`;
+    }
+
+    function renderHome() {
+      const listEl = document.getElementById("profilesList");
+      const alertsEl = document.getElementById("alertsContainer");
+      listEl.innerHTML = "";
+      alertsEl.innerHTML = "";
+
+      const ids = Object.keys(appData.profiles);
+      if (ids.length === 0) {
+        listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted);">Toca el botón <b>+</b> abajo a la derecha para agregar el primer perfil.</div>`;
+        return;
+      }
+
+      let alertsHTML = "";
+
+      ids.forEach(id => {
+        const p = appData.profiles[id];
+        const stats = analyzeProfile(p);
+
+        // Generar alertas inteligentes
+        if (stats) {
+          const noteHint = p.notes ? ` • Nota: "${p.notes}"` : "";
+          if (stats.status.type === "ovulation") {
+            alertsHTML += `
+              <div class="alert-card ovulation" onclick="openDetail('${id}')">
+                ${renderAvatarHTML(p, "alert-avatar")}
+                <div class="alert-body">
+                  <h4>🔥 ${p.name} está en Pico de Líbido</h4>
+                  <p>${stats.status.detail}. Excelente recepción probable${noteHint}</p>
+                </div>
+              </div>`;
+          } else if (stats.status.type === "pms") {
+            alertsHTML += `
+              <div class="alert-card pms" onclick="openDetail('${id}')">
+                ${renderAvatarHTML(p, "alert-avatar")}
+                <div class="alert-body">
+                  <h4>🍫 ${p.name} en fase premenstrual (Irritabilidad)</h4>
+                  <p>Su periodo llega en ${stats.daysToNext} días. Conviene enviar un detalle o antojo${noteHint}</p>
+                </div>
+              </div>`;
+          } else if (stats.status.type === "period") {
+            alertsHTML += `
+              <div class="alert-card period" onclick="openDetail('${id}')">
+                ${renderAvatarHTML(p, "alert-avatar")}
+                <div class="alert-body">
+                  <h4>🩸 ${p.name} está en su periodo</h4>
+                  <p>${stats.status.detail}${noteHint}</p>
+                </div>
+              </div>`;
+          }
+        }
+
+        // Render tarjeta de perfil
+        const badgeHTML = stats
+          ? `<span class="badge ${stats.status.type}">${stats.status.label}</span><div class="profile-sub">${stats.status.detail}</div>`
+          : `<span class="badge neutral">Sin fechas</span><div class="profile-sub">Toca para registrar su primer periodo</div>`;
+
+        listEl.innerHTML += `
+          <div class="profile-card" onclick="openDetail('${id}')">
+            ${renderAvatarHTML(p, "avatar")}
+            <div class="profile-info">
+              <div class="profile-name">${p.name}</div>
+              ${badgeHTML}
+            </div>
+            <div style="color:var(--muted); font-size:1.2rem;">›</div>
+          </div>
+        `;
+      });
+
+      if (alertsHTML) {
+        alertsEl.innerHTML = `<div class="section-title">⚡ Alertas y Sugerencias de Hoy</div>` + alertsHTML;
+      }
+    }
+
+    function openDetail(id) {
+      activeProfileId = id;
+      const p = appData.profiles[id];
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("fabAdd").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+
+      document.getElementById("detailName").textContent = p.name;
+      document.getElementById("detailAvatar").outerHTML = renderAvatarHTML(p, "detail-avatar").replace('class="detail-avatar"', 'id="detailAvatar" class="detail-avatar"');
+      document.getElementById("profileNotes").value = p.notes || "";
+      document.getElementById("newDateInput").valueAsDate = new Date();
+
+      const stats = analyzeProfile(p);
+      const statsEl = document.getElementById("detailStats");
+      const badgeEl = document.getElementById("detailStatusBadge");
+      const infoEl = document.getElementById("detailCycleInfo");
+
+      if (stats) {
+        badgeEl.innerHTML = `<span class="badge ${stats.status.type}">${stats.status.label}</span>`;
+        infoEl.textContent = `Ciclo promedio: ${stats.avgCycle} días`;
+        statsEl.innerHTML = `
+          <div class="stat-box ovulation">
+            <div class="stat-label">🔥 Pico de Líbido</div>
+            <div class="stat-value">${formatDate(stats.peakLibido)}</div>
+          </div>
+          <div class="stat-box pms">
+            <div class="stat-label">⚡ Inicio Irritabilidad</div>
+            <div class="stat-value">${formatDate(stats.pmsStart)}</div>
+          </div>
+          <div class="stat-box period">
+            <div class="stat-label">🩸 Próximo Periodo</div>
+            <div class="stat-value">${formatDate(stats.nextPeriod)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">📆 Último Periodo</div>
+            <div class="stat-value">${formatDate(stats.lastPeriod)}</div>
+          </div>
+        `;
+      } else {
+        badgeEl.innerHTML = `<span class="badge neutral">Sin registros</span>`;
+        infoEl.textContent = "Agrega una fecha abajo para calcular";
+        statsEl.innerHTML = "";
+      }
+
+      // Historial
+      const histEl = document.getElementById("historyList");
+      histEl.innerHTML = "";
+      if (p.dates && p.dates.length > 0) {
+        [...p.dates].sort().reverse().forEach(d => {
+          histEl.innerHTML += `
+            <div class="history-item">
+              <span>🩸 ${formatDate(parseDate(d))}</span>
+              <button class="btn-danger" onclick="removePeriodDate('${d}')">Eliminar</button>
+            </div>
+          `;
+        });
+      } else {
+        histEl.innerHTML = `<p style="font-size:0.85rem; color:var(--muted);">No hay fechas registradas aún.</p>`;
+      }
+    }
+
+    function showHome() {
+      activeProfileId = null;
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("fabAdd").classList.remove("hidden");
+      renderHome();
+    }
+
+    function openNewProfileModal() {
+      document.getElementById("newProfileNameInput").value = "";
+      document.getElementById("newProfilePhotoInput").value = "";
+      document.getElementById("newProfileNotesInput").value = "";
+      document.getElementById("newProfileModal").classList.add("active");
+    }
+
+    function openBackupModal() {
+      document.getElementById("backupModal").classList.add("active");
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("active"));
+    }
+
+    function createProfile() {
+      const name = document.getElementById("newProfileNameInput").value.trim();
+      if (!name) return alert("Ingresa un nombre.");
+      const notes = document.getElementById("newProfileNotesInput").value.trim();
+      const photoFile = document.getElementById("newProfilePhotoInput").files[0];
+      const id = "p_" + Date.now();
+
+      const finishCreate = (photoData) => {
+        appData.profiles[id] = { name, photo: photoData, notes, dates: [] };
+        saveData();
+        closeModals();
+        renderHome();
+      };
+
+      if (photoFile) {
+        compressImage(photoFile, finishCreate);
+      } else {
+        finishCreate(null);
+      }
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !activeProfileId) return;
+      compressImage(file, (base64) => {
+        appData.profiles[activeProfileId].photo = base64;
+        saveData();
+        openDetail(activeProfileId);
+      });
+    }
+
+    function saveNotes() {
+      if (!activeProfileId) return;
+      appData.profiles[activeProfileId].notes = document.getElementById("profileNotes").value.trim();
+      saveData();
+      alert("Notas guardadas correctamente.");
+    }
+
+    function addPeriodDate() {
+      if (!activeProfileId) return;
+      const val = document.getElementById("newDateInput").value;
+      if (!val) return alert("Selecciona una fecha.");
+      const dates = appData.profiles[activeProfileId].dates;
+      if (!dates.includes(val)) {
+        dates.push(val);
+        saveData();
+        openDetail(activeProfileId);
+      } else {
+        alert("Esa fecha ya está registrada.");
+      }
+    }
+
+    function removePeriodDate(dateStr) {
+      if (!activeProfileId) return;
+      appData.profiles[activeProfileId].dates = appData.profiles[activeProfileId].dates.filter(d => d !== dateStr);
+      saveData();
+      openDetail(activeProfileId);
+    }
+
+    function deleteCurrentProfile() {
+      if (!activeProfileId) return;
+      if (confirm("¿Seguro que deseas eliminar este perfil y todos sus registros?")) {
+        delete appData.profiles[activeProfileId];
+        saveData();
+        showHome();
+      }
+    }
+
+    function requestNotifications() {
+      if (!("Notification" in window)) {
+        alert("Tu navegador no soporta notificaciones nativas, pero verás todas las alertas en la pantalla principal al abrir la app.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          new Notification("SyncCycle Activado", {
+            body: "Recibirás avisos cuando algún perfil entre en ovulación o fase premenstrual."
+          });
+          checkAndNotify();
+        } else {
+          alert("Permiso de notificaciones denegado. Revisa los ajustes del navegador.");
+        }
+      });
+    }
+
+    function checkAndNotify() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      Object.values(appData.profiles).forEach(p => {
+        const stats = analyzeProfile(p);
+        if (!stats) return;
+        if (stats.status.type === "ovulation") {
+          new Notification(`🔥 Pico de Líbido: ${p.name}`, { body: stats.status.detail });
+        } else if (stats.status.type === "pms") {
+          new Notification(`🍫 Fase Premenstrual: ${p.name}`, { body: `Periodo en ${stats.daysToNext} días. ${p.notes || 'Buen momento para un detalle.'}` });
+        }
+      });
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `synccycle_respaldo_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.profiles) {
+            appData = parsed;
+            saveData();
+            closeModals();
+            renderHome();
+            alert("Datos restaurados con éxito.");
+          }
+        } catch (err) {
+          alert("El archivo no es válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inicializar
+    renderHome();
+  </script>
+</body>
+</html>
